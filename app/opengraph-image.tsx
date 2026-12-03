@@ -1,11 +1,12 @@
 import { ImageResponse } from "next/og";
-import { profile } from "@/content/profile";
+import { getContent } from "@/lib/content-store";
 
-export const alt = `${profile.name}, Full Stack Engineer, Backend-Focused`;
+export const alt = "Portfolio preview card";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpengraphImage() {
+export default async function OpengraphImage() {
+  const { profile } = await getContent();
   return new ImageResponse(
     (
       <div
@@ -36,15 +37,15 @@ export default function OpengraphImage() {
               fontWeight: 700,
             }}
           >
-            IA
+            {profile.initials}
           </div>
           <div style={{ fontSize: 24, color: "#9aa1ac" }}>{"// portfolio"}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 88, fontWeight: 700, letterSpacing: -3, color: "#ffffff" }}>{profile.name}</div>
-          <div style={{ fontSize: 38, marginTop: 8, color: "#5eead4" }}>Full Stack Engineer · Backend-Focused</div>
+          <div style={{ fontSize: 38, marginTop: 8, color: "#5eead4" }}>{`${profile.title} · ${profile.subtitle}`}</div>
           <div style={{ fontSize: 26, marginTop: 28, color: "#9aa1ac" }}>
-            Backend systems · System design · APIs & integrations · Automation & AI
+            {profile.focusAreas.join(" · ")}
           </div>
         </div>
       </div>

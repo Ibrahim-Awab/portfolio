@@ -4,7 +4,8 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useId, useState } from "react";
 import { Expand } from "lucide-react";
-import type { Screenshot } from "@/content/projects";
+import type { Screenshot } from "@/content/schema";
+import { isLocalUpload } from "@/lib/site";
 import { BrowserFrame } from "@/components/ui/browser-frame";
 import { cn } from "@/lib/utils";
 
@@ -22,13 +23,15 @@ type ScreenshotViewerProps = {
 };
 
 export function ScreenshotViewer({
-  screenshots,
+  screenshots: all,
   label,
   preload = false,
   sizes = "(min-width: 1024px) 60vw, 100vw",
   className,
   tabsPosition = "bottom",
 }: ScreenshotViewerProps) {
+  // Entries without an image (e.g. a half-filled one in the admin) are skipped.
+  const screenshots = all.filter((s) => s.src);
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
   // Keep the lightbox mounted after first use so its close animation can run.
@@ -39,6 +42,7 @@ export function ScreenshotViewer({
   };
   const baseId = useId();
   const current = screenshots[Math.min(active, screenshots.length - 1)];
+  if (!current) return null;
 
   const tabs =
     screenshots.length > 1 ? (
@@ -47,7 +51,7 @@ export function ScreenshotViewer({
           const selected = i === active;
           return (
             <button
-              key={shot.src}
+              key={i}
               type="button"
               role="tab"
               id={`${baseId}-tab-${i}`}
@@ -99,6 +103,7 @@ export function ScreenshotViewer({
               fill
               preload={preload}
               sizes={sizes}
+              unoptimized={isLocalUpload(current.src)}
               className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-safe:animate-in motion-safe:fade-in-0"
             />
             <span className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-black/60 px-2.5 py-1.5 font-mono text-[11px] text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">

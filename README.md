@@ -147,10 +147,31 @@ npm run dev            # http://localhost:3000
 npm run build && npm run start
 ```
 
-Set `NEXT_PUBLIC_SITE_URL` to the deployed domain (e.g. `https://example.com`). Canonical, Open Graph, robots and sitemap URLs use it; without it they fall back to `http://localhost:3000`.
+Copy `.env.example` to `.env.local` and fill it in (see **Admin** below).
 
-### Editing content
-All copy lives in typed files under `content/`: `profile.ts`, `experience.ts`, `projects.ts` and `skills.ts`. Components read from them, so text changes never touch layout code.
+Set `NEXT_PUBLIC_SITE_URL` to your domain once you have one (e.g. `https://example.com`). Canonical, Open Graph, robots and sitemap URLs use it. On Vercel, the production `*.vercel.app` URL is used until you set it; locally, the fallback is `http://localhost:3000`.
+
+### Admin (`/admin`)
+A built-in CMS edits every section without touching code: hero and profile, about, specializations, experience and education, all projects (text, links, screenshots, show/hide), skills, contact, SEO, and the CV PDF. Saving publishes immediately; the public page is cached and revalidated on save.
+
+| Env var | Purpose |
+|---|---|
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Login for `/admin`. Kept in env vars, never in code. |
+| `ADMIN_SESSION_SECRET` | 32+ random characters used to sign the session cookie. |
+| `BLOB_READ_WRITE_TOKEN` | Set automatically when a Vercel Blob store is connected. Required on Vercel. |
+
+**Storage.** With a Blob store connected, content is saved as `cms/content.json` and uploads go to `uploads/` in the store. Without one (local dev or a self-hosted server), content goes to `.data/content.json` and uploads go to `.data/uploads/`; that folder is git-ignored. Until the first save, the defaults in `content/defaults.ts` are shown.
+
+**Deploying on Vercel**
+1. Import the repo into Vercel.
+2. Go to Project → Settings → Environment Variables and add `ADMIN_USERNAME`, `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET`.
+3. Go to Project → Storage → Create → Blob, choose **public** access, and connect it to the project.
+4. Redeploy, then sign in at `https://<your-app>.vercel.app/admin`.
+
+**Security.** The session is an HMAC-signed, httpOnly cookie that lasts 7 days. Login attempts are throttled. `proxy.ts` guards `/admin`, and every server action and upload route re-checks the session itself. Uploads are limited to 4 MB and to PDF/PNG/JPG/WebP, which is verified by file signature. Every save is validated against the schema in `content/schema.ts`. `/admin` is `noindex` and disallowed in `robots.txt`.
+
+### Editing content in code
+The content shape lives in `content/schema.ts` (zod) and the original copy lives in `content/defaults.ts`. To add a new field, add it to both files, then render it in the section component; the admin form picks it up automatically.
 
 ### Screenshots
 Project screenshots are real captures of the live sites, made with Playwright:
@@ -169,8 +190,12 @@ With a production server running on port 3100 (`npm run start -- -p 3100`):
 ```bash
 npx tsx scripts/qa-screenshots.ts http://localhost:3100   # 1440/1024/768/390 captures, console errors, overflow
 npx tsx scripts/qa-interactions.ts http://localhost:3100  # navigation, tabs, lightbox, gallery, mobile menu, CV, metadata
+npx tsx scripts/qa-admin.ts http://localhost:3100         # admin login, save, upload, hide/show, restore (local only!)
 ```
+
+`qa-admin.ts` reads `ADMIN_USERNAME` and `ADMIN_PASSWORD` from the environment. It finishes with **Restore defaults**, so only run it against a local server.
 
 ### Last QA results
 - Lighthouse (mobile): Performance 93 · Accessibility 100 · Best Practices 100 · all SEO audits pass. LCP 1.1 s, CLS 0.
+- 18/18 admin checks pass (auth, validation, save → live page, upload, hide/renumber, restore, logout, mobile).
 - 20/20 interaction checks pass. No console errors or horizontal overflow at any tested width.

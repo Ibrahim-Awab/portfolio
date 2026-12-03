@@ -18,7 +18,7 @@ export function Pipeline({ steps, label, tone = "accent", orientation = "respons
   return (
     <ol aria-label={label} className={cn("relative grid gap-3", h && "lg:auto-cols-fr lg:grid-flow-col lg:gap-0", className)}>
       {steps.map((s, i) => (
-        <li key={s.step} className={cn("relative flex items-stretch", h && "lg:flex-col")}>
+        <li key={i} className={cn("relative flex items-stretch", h && "lg:flex-col")}>
           {i < steps.length - 1 ? (
             <span
               aria-hidden

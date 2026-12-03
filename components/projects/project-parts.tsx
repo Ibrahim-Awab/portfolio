@@ -27,8 +27,8 @@ export function FeatureList({
 }) {
   return (
     <ul aria-label={label} className={cn("grid gap-2.5", columns === 2 && "sm:grid-cols-2 sm:gap-x-6", className)}>
-      {items.map((item) => (
-        <li key={item} className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground/90">
+      {items.map((item, i) => (
+        <li key={i} className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground/90">
           <Check className="mt-1 size-3.5 shrink-0 text-primary" aria-hidden />
           {item}
         </li>

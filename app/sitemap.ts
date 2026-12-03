@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { profile } from "@/content/profile";
+import { siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: profile.siteUrl, changeFrequency: "monthly", priority: 1 }];
+  return [{ url: siteUrl, changeFrequency: "monthly", priority: 1 }];
 }

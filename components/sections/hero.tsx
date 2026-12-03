@@ -1,10 +1,11 @@
 import { ArrowDown, Download, Mail, MapPin } from "lucide-react";
-import { profile } from "@/content/profile";
+import type { SiteContent } from "@/content/schema";
 import { LinkButton } from "@/components/ui/link-button";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
 import { ArchitectureDiagram } from "@/components/visuals/architecture-diagram";
+import { cvFileName } from "@/lib/site";
 
-export function Hero() {
+export function Hero({ profile }: { profile: SiteContent["profile"] }) {
   return (
     <section id="home" aria-labelledby="hero-title" className="relative overflow-hidden pt-28 pb-20 sm:pt-36 lg:pb-28">
       {/* Backdrop: dot grid plus one soft glow */}
@@ -42,18 +43,18 @@ export function Hero() {
           </p>
 
           <div className="mt-6 max-w-xl space-y-3 text-base leading-relaxed text-muted-foreground">
-            {profile.intro.map((p) => (
-              <p key={p}>{p}</p>
+            {profile.intro.map((p, i) => (
+              <p key={i}>{p}</p>
             ))}
           </div>
 
           <ul className="mt-7 flex flex-wrap gap-2" aria-label="Core focus areas">
             {profile.focusAreas.map((area, i) => (
               <li
-                key={area}
+                key={i}
                 className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface/70 px-3 py-1.5 text-[13px] text-foreground"
               >
-                <span className="font-mono text-[10px] text-primary">0{i + 1}</span>
+                <span className="font-mono text-[10px] text-primary">{String(i + 1).padStart(2, "0")}</span>
                 {area}
               </li>
             ))}
@@ -64,7 +65,7 @@ export function Hero() {
               View My Work
               <ArrowDown aria-hidden />
             </LinkButton>
-            <LinkButton href={profile.cv} download="Ibrahim_Awab_Resume.pdf">
+            <LinkButton href={profile.cv} download={cvFileName(profile.name)}>
               <Download aria-hidden />
               Download CV
             </LinkButton>
@@ -90,25 +91,6 @@ export function Hero() {
               <span className="text-primary/80">● live</span>
             </div>
             <ArchitectureDiagram />
-          </div>
-          {/* Floating code card */}
-          <div className="absolute -bottom-20 -left-4 hidden w-64 rounded-xl border border-border-strong bg-[#0d0f13]/90 p-4 font-mono text-[11px] leading-relaxed shadow-2xl backdrop-blur-md sm:block lg:-left-10">
-            <p className="text-subtle">{"// sync.job.ts"}</p>
-            <p>
-              <span className="text-[#c792ea]">cron</span>
-              <span className="text-muted-foreground">.schedule(</span>
-              <span className="text-amber">&quot;*/15 * * * *&quot;</span>
-              <span className="text-muted-foreground">, </span>
-            </p>
-            <p className="pl-3">
-              <span className="text-muted-foreground">() =&gt; </span>
-              <span className="text-primary">syncProducts</span>
-              <span className="text-muted-foreground">({"{"} </span>
-              <span className="text-foreground">onlyChanged</span>
-              <span className="text-muted-foreground">: </span>
-              <span className="text-[#f78c6c]">true</span>
-              <span className="text-muted-foreground"> {"}"}))</span>
-            </p>
           </div>
         </div>
       </div>

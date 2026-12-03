@@ -42,3 +42,7 @@ next-env.d.ts
 
 # raw screenshot captures and probe scripts
 /.screenshots/
+
+# admin CMS local storage (content + uploads in dev)
+/.data/
+!.env.example

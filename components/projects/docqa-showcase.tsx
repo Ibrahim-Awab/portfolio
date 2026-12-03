@@ -1,5 +1,5 @@
 import { ExternalLink, KeyRound } from "lucide-react";
-import { docqa } from "@/content/projects";
+import type { SiteContent } from "@/content/schema";
 import { LinkButton } from "@/components/ui/link-button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { TechList } from "@/components/ui/tech-badge";
@@ -9,7 +9,8 @@ import { ScreenshotViewer } from "./screenshot-viewer";
 import { FeatureList, ProjectEyebrow, SubHeading } from "./project-parts";
 
 /** Flagship showcase: full-width, multi-screen viewer, pipeline and quality signals. */
-export function DocqaShowcase() {
+export function DocqaShowcase({ data: docqa, index }: { data: SiteContent["projects"]["docqa"]; index: string }) {
+  const hasLogin = Boolean(docqa.username || docqa.password);
   return (
     <Reveal as="article" aria-labelledby="docqa-title" className="surface-card overflow-clip">
       <div
@@ -21,7 +22,7 @@ export function DocqaShowcase() {
       <div className="relative flex flex-col gap-6 border-b border-border p-6 sm:p-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <div className="flex flex-wrap items-center gap-3">
-            <ProjectEyebrow index="01" category="AI Engineering" />
+            <ProjectEyebrow index={index} category={docqa.category} />
             <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[10px] text-primary">
               Featured
             </span>
@@ -33,6 +34,7 @@ export function DocqaShowcase() {
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          {hasLogin ? (
           <div className="rounded-lg border border-border bg-black/30 px-3 py-2">
             <p className="flex items-center gap-1.5 font-mono text-[10px] text-subtle">
               <KeyRound className="size-3" aria-hidden />
@@ -41,20 +43,23 @@ export function DocqaShowcase() {
             <dl className="mt-1 grid grid-cols-[auto_1fr] items-center gap-x-3 font-mono text-xs">
               <dt className="text-subtle">user</dt>
               <dd className="flex items-center justify-between gap-2 text-foreground">
-                {docqa.credentials.username}
-                <CopyButton value={docqa.credentials.username} label="demo username" className="size-6" />
+                {docqa.username}
+                <CopyButton value={docqa.username} label="demo username" className="size-6" />
               </dd>
               <dt className="text-subtle">pass</dt>
               <dd className="flex items-center justify-between gap-2 text-foreground">
-                {docqa.credentials.password}
-                <CopyButton value={docqa.credentials.password} label="demo password" className="size-6" />
+                {docqa.password}
+                <CopyButton value={docqa.password} label="demo password" className="size-6" />
               </dd>
             </dl>
           </div>
-          <LinkButton href={docqa.liveUrl} external variant="primary" className="self-start sm:self-center">
-            Live Demo
-            <ExternalLink aria-hidden />
-          </LinkButton>
+          ) : null}
+          {docqa.liveUrl ? (
+            <LinkButton href={docqa.liveUrl} external variant="primary" className="self-start sm:self-center">
+              Live Demo
+              <ExternalLink aria-hidden />
+            </LinkButton>
+          ) : null}
         </div>
       </div>
 
@@ -79,8 +84,8 @@ export function DocqaShowcase() {
             <FeatureList items={docqa.features} label="DocQA key features" className="mt-3" />
           </div>
           <dl className="grid grid-cols-3 gap-2" aria-label="Quality and testing">
-            {docqa.quality.map((q) => (
-              <div key={q.label} className="rounded-lg border border-border bg-white/[0.02] p-3">
+            {docqa.quality.map((q, i) => (
+              <div key={i} className="rounded-lg border border-border bg-white/[0.02] p-3">
                 <dt className="sr-only">{q.label}</dt>
                 <dd className="text-xl font-semibold tracking-tight text-primary">{q.value}</dd>
                 <dd className="mt-0.5 text-[11px] leading-tight text-muted-foreground">{q.label}</dd>

@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import type { Screenshot } from "@/content/projects";
+import type { Screenshot } from "@/content/schema";
+import { isLocalUpload } from "@/lib/site";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
 type ScreenshotLightboxProps = {
@@ -21,7 +22,8 @@ export default function ScreenshotLightbox({ shot, open, onOpenChange }: Screens
         </div>
         <div className="max-h-[calc(92vh-4rem)] overflow-y-auto rounded-lg border border-border">
           <Image
-            src={shot.fullSrc ?? shot.src}
+            src={shot.fullSrc || shot.src}
+            unoptimized={isLocalUpload(shot.fullSrc || shot.src)}
             alt={shot.alt}
             width={2400}
             height={0}

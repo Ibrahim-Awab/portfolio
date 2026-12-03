@@ -1,18 +1,30 @@
 import { ArrowUpRight, Download, Mail, Phone } from "lucide-react";
-import { profile } from "@/content/profile";
+import type { SiteContent } from "@/content/schema";
+import { cvFileName, displayHost, phoneHref } from "@/lib/site";
 import { LinkButton } from "@/components/ui/link-button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
 import { Reveal } from "@/components/ui/reveal";
 
-const channels = [
-  { label: "Email", value: profile.email, href: `mailto:${profile.email}`, icon: Mail, copy: true, external: false },
-  { label: "Phone", value: profile.phone, href: profile.phoneHref, icon: Phone, copy: true, external: false },
-  { label: "LinkedIn", value: "in/ibrahim-awab", href: profile.linkedin, icon: LinkedinIcon, copy: false, external: true },
-  { label: "GitHub", value: "Ibrahim-Awab", href: profile.github, icon: GithubIcon, copy: false, external: true },
-];
+/** "https://www.linkedin.com/in/ibrahim-awab/" -> "in/ibrahim-awab" */
+function profilePath(url: string) {
+  try {
+    return new URL(url).pathname.replace(/^\/|\/$/g, "") || displayHost(url);
+  } catch {
+    return url;
+  }
+}
 
-export function Contact() {
+type ContactProps = { profile: SiteContent["profile"]; contact: SiteContent["contact"] };
+
+export function Contact({ profile, contact }: ContactProps) {
+  const channels = [
+    { label: "Email", value: profile.email, href: `mailto:${profile.email}`, icon: Mail, copy: true, external: false },
+    { label: "Phone", value: profile.phone, href: phoneHref(profile.phone), icon: Phone, copy: true, external: false },
+    { label: "LinkedIn", value: profilePath(profile.linkedin), href: profile.linkedin, icon: LinkedinIcon, copy: false, external: true },
+    { label: "GitHub", value: profilePath(profile.github), href: profile.github, icon: GithubIcon, copy: false, external: true },
+  ].filter((c) => c.value && c.href);
+
   return (
     <section id="contact" aria-labelledby="contact-title" className="cv-auto relative overflow-hidden py-24 sm:py-32">
       <div
@@ -22,22 +34,21 @@ export function Contact() {
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <Reveal className="mx-auto max-w-3xl text-center">
           <p className="font-mono text-xs text-primary">
-            <span className="text-subtle">{"// "}</span>06 — contact
+            <span className="text-subtle">{"// "}</span>06 — {contact.eyebrow}
           </p>
           <h2 id="contact-title" className="mt-4 text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
-            <span className="text-gradient block">Have a project in mind?</span>
-            <span className="block text-foreground">Let&apos;s build something great.</span>
+            <span className="text-gradient block">{contact.headingLine1}</span>
+            <span className="block text-foreground">{contact.headingLine2}</span>
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
-            I&apos;m open to full-time roles and freelance work with international teams, especially backend, integration
-            and AI projects. The fastest way to reach me is email.
+            {contact.text}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <LinkButton href={`mailto:${profile.email}`} variant="primary">
               <Mail aria-hidden />
               Email Me
             </LinkButton>
-            <LinkButton href={profile.cv} download="Ibrahim_Awab_Resume.pdf">
+            <LinkButton href={profile.cv} download={cvFileName(profile.name)}>
               <Download aria-hidden />
               Download CV
             </LinkButton>

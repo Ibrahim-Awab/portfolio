@@ -16,8 +16,8 @@ export function TechBadge({ children, className }: { children: React.ReactNode; 
 export function TechList({ items, className, label = "Technology stack" }: { items: readonly string[]; className?: string; label?: string }) {
   return (
     <ul aria-label={label} className={cn("flex flex-wrap gap-1.5", className)}>
-      {items.map((item) => (
-        <li key={item}>
+      {items.map((item, i) => (
+        <li key={i}>
           <TechBadge>{item}</TechBadge>
         </li>
       ))}

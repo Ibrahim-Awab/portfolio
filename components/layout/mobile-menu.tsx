@@ -1,7 +1,7 @@
 "use client";
 
 import { MessageSquare } from "lucide-react";
-import { navLinks, profile } from "@/content/profile";
+import { navLinks } from "@/lib/site";
 import { LinkButton } from "@/components/ui/link-button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
@@ -11,10 +11,12 @@ type MobileMenuProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   active: string;
+  github: string;
+  linkedin: string;
 };
 
 /** Slide-over navigation for small screens. Loaded on first open. */
-export default function MobileMenu({ open, onOpenChange, active }: MobileMenuProps) {
+export default function MobileMenu({ open, onOpenChange, active, github, linkedin }: MobileMenuProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-[82%] max-w-xs border-border bg-surface p-6">
@@ -46,10 +48,10 @@ export default function MobileMenu({ open, onOpenChange, active }: MobileMenuPro
             Let&apos;s Talk
           </SheetClose>
           <div className="flex gap-2">
-            <LinkButton href={profile.github} external size="icon" aria-label="GitHub profile">
+            <LinkButton href={github} external size="icon" aria-label="GitHub profile">
               <GithubIcon />
             </LinkButton>
-            <LinkButton href={profile.linkedin} external size="icon" aria-label="LinkedIn profile">
+            <LinkButton href={linkedin} external size="icon" aria-label="LinkedIn profile">
               <LinkedinIcon />
             </LinkButton>
           </div>

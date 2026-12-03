@@ -1,5 +1,5 @@
 import { ArrowUp, Mail } from "lucide-react";
-import { profile } from "@/content/profile";
+import type { SiteContent } from "@/content/schema";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
 
 /** The year is fixed when the page is built (Cache Components disallow uncached time reads). */
@@ -8,13 +8,13 @@ async function currentYear() {
   return new Date().getFullYear();
 }
 
-export async function Footer() {
+export async function Footer({ profile }: { profile: SiteContent["profile"] }) {
   const year = await currentYear();
   const socials = [
     { href: profile.github, label: "GitHub", icon: GithubIcon, external: true },
     { href: profile.linkedin, label: "LinkedIn", icon: LinkedinIcon, external: true },
     { href: `mailto:${profile.email}`, label: "Email", icon: Mail, external: false },
-  ];
+  ].filter((s) => s.href);
 
   return (
     <footer className="border-t border-border">

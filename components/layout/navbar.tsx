@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Menu, MessageSquare } from "lucide-react";
-import { navLinks, profile } from "@/content/profile";
+import { navLinks } from "@/lib/site";
 import { LinkButton } from "@/components/ui/link-button";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +29,9 @@ function useActiveSection(ids: readonly string[]) {
 
 const ids = navLinks.map((l) => l.id);
 
-export function Navbar() {
+type NavbarProps = { name: string; initials: string; github: string; linkedin: string };
+
+export function Navbar({ name, initials, github, linkedin }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuLoaded, setMenuLoaded] = useState(false);
@@ -55,9 +57,9 @@ export function Navbar() {
             aria-hidden
             className="grid size-8 place-items-center rounded-lg border border-primary/40 bg-primary/10 font-mono text-xs font-semibold text-primary transition-colors group-hover:bg-primary/20"
           >
-            {profile.initials}
+            {initials}
           </span>
-          <span className="text-sm font-semibold tracking-tight text-foreground">{profile.name}</span>
+          <span className="text-sm font-semibold tracking-tight text-foreground">{name}</span>
         </a>
 
         <ul className="hidden items-center gap-1 md:flex">
@@ -103,7 +105,7 @@ export function Navbar() {
           >
             <Menu className="size-5" aria-hidden />
           </button>
-          {menuLoaded ? <MobileMenu open={menuOpen} onOpenChange={setMenuOpen} active={active} /> : null}
+          {menuLoaded ? <MobileMenu open={menuOpen} onOpenChange={setMenuOpen} active={active} github={github} linkedin={linkedin} /> : null}
         </div>
       </nav>
     </header>
