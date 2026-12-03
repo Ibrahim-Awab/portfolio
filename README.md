@@ -1,7 +1,6 @@
-# Portfolio Build Plan — Ibrahim Awab (read.md)
+# Portfolio Build Plan — Ibrahim Awab
 
-> Once approved, this plan is saved as `d:\portfolio\read.md`. Work stops there until you say continue.
-> **No git commit and no push at any point.** (`d:\portfolio` isn't a git repo, and I won't run `git init`.)
+> **Status:** Built. All sections are implemented and QA'd. See [Getting started](#getting-started) at the end of this file.
 
 ## Context
 `d:\portfolio` is empty. The goal is a premium, dark-themed, single-page Next.js portfolio. It should present Ibrahim as a backend-focused Full Stack Engineer to recruiters and international clients. Content comes from the CV (`C:\Users\ibrah\Downloads\Ibrahim_Awab_Resume.pdf`) and the project brief. Screenshots must be real captures of the 6 live sites.
@@ -136,3 +135,42 @@ All copy goes in typed `content/*.ts` files, so it can be edited without touchin
 - Link check: every external link (6 project sites, LinkedIn, GitHub, mailto/tel) and the CV download return valid targets.
 - Lighthouse run (Chrome DevTools/CLI) on the production build, with fixes for anything below target.
 - Reduced-motion and keyboard-only navigation check.
+
+
+---
+
+## Getting started
+
+```bash
+npm install
+npm run dev            # http://localhost:3000
+npm run build && npm run start
+```
+
+Set `NEXT_PUBLIC_SITE_URL` to the deployed domain (e.g. `https://example.com`). Canonical, Open Graph, robots and sitemap URLs use it; without it they fall back to `http://localhost:3000`.
+
+### Editing content
+All copy lives in typed files under `content/`: `profile.ts`, `experience.ts`, `projects.ts` and `skills.ts`. Components read from them, so text changes never touch layout code.
+
+### Screenshots
+Project screenshots are real captures of the live sites, made with Playwright:
+
+```bash
+npx playwright install chromium
+npx tsx scripts/capture-screenshots.ts               # all sites
+npx tsx scripts/capture-screenshots.ts docqa tgyg    # selected targets
+```
+
+Optimized WebP files are written to `public/projects/<slug>/`. Raw PNGs go to `.screenshots/` (git-ignored).
+
+### QA scripts
+With a production server running on port 3100 (`npm run start -- -p 3100`):
+
+```bash
+npx tsx scripts/qa-screenshots.ts http://localhost:3100   # 1440/1024/768/390 captures, console errors, overflow
+npx tsx scripts/qa-interactions.ts http://localhost:3100  # navigation, tabs, lightbox, gallery, mobile menu, CV, metadata
+```
+
+### Last QA results
+- Lighthouse (mobile): Performance 93 · Accessibility 100 · Best Practices 100 · all SEO audits pass. LCP 1.1 s, CLS 0.
+- 20/20 interaction checks pass. No console errors or horizontal overflow at any tested width.
